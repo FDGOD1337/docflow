@@ -1,6 +1,16 @@
-# DocFlow
+# DocFlow · акты из шаблона Word
 
-Автоматическая генерация документов Word по шаблону и CSV-таблице. Демонстрационный проект для портфолио, не оплаченный клиентский заказ. Все демонстрационные данные вымышлены.
+Заполняет шаблон по строкам CSV и сохраняет каждый акт в отдельном файле. В примере ниже можно сравнить исходный документ с результатом без установки Python.
+
+[Шаблон DOCX](examples/template.docx?raw=true) · [Три строки данных](examples/data.csv) · [Готовый акт](examples/DEMO-001.docx?raw=true) · [Тесты](test_app.py)
+
+| В шаблоне | В первом акте |
+| --- | --- |
+| `{{id}}` | DEMO-001 |
+| `{{client}}` | Демонстрационный клиент 001 |
+| `{{amount}}` | 2600 |
+
+У каждого акта свой идентификатор. Если два идентификатора совпадут даже с разным регистром букв, генерация остановится до выгрузки. Все данные в примере вымышлены.
 
 ## Возможности
 
@@ -22,6 +32,12 @@ python -m unittest -v
 
 Демонстрация создаёт шаблон, CSV и 100 актов в папке `demo/output`. Запускайте в чистой копии проекта.
 
+Для проверки на трёх строках выполните команду.
+
+```bash
+python app.py examples/template.docx examples/data.csv sample-output
+```
+
 Для своих файлов:
 
 ```bash
@@ -40,7 +56,7 @@ CSV в UTF-8, значения без управляющих символов (�
 
 ## English
 
-DocFlow generates Word documents from a DOCX template and CSV data. It is a portfolio demonstration, not paid client work; all demo data is synthetic.
+DocFlow generates Word documents from a DOCX template and CSV data. The included example uses synthetic data.
 
 Supports placeholders across formatting runs, nested tables, headers and footers, while preserving inline drawings and unrelated text formatting. Replacement text inherits the formatting of the first part of the marker. Validates CSV structure and identifiers; stages the batch before exporting without overwriting existing files.
 
