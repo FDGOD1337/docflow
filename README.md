@@ -1,5 +1,25 @@
 # DocFlow · акты из шаблона Word
 
+**[Скачать DocFlow.exe для Windows x64](https://github.com/FDGOD1337/docflow/releases/latest/download/DocFlow.exe)** · [Релиз и SHA-256](https://github.com/FDGOD1337/docflow/releases/latest)
+
+Запустите файл двойным кликом. Устанавливать Python не нужно. Выберите шаблон DOCX, таблицу CSV в UTF-8 и папку для готовых документов. Таблице нужен столбец id.
+
+<details>
+<summary>Сборка из исходников и проверка версии</summary>
+
+В виртуальном окружении Windows с Python 3.12 выполните команды из корня проекта.
+
+```powershell
+python -m pip install "pyinstaller>=6.16,<7" -r requirements.txt
+python -m unittest -v
+python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --name DocFlow --collect-data docx desktop.py
+Start-Process -Wait -PassThru .\dist\DocFlow.exe -ArgumentList '--self-test'
+```
+
+Собранный файл находится в папке dist. Успешная самопроверка возвращает код 0. При изменении VERSION в main [GitHub Actions](.github/workflows/windows.yml) собирает и проверяет EXE перед публикацией. Файл без цифровой подписи. Для сверки с SHA256SUMS.txt выполните в папке загрузки `Get-FileHash .\DocFlow.exe -Algorithm SHA256`.
+
+</details>
+
 Заполняет шаблон по строкам CSV и сохраняет каждый акт в отдельном файле. В примере ниже можно сравнить исходный документ с результатом без установки Python.
 
 [Шаблон DOCX](examples/template.docx?raw=true) · [Три строки данных](examples/data.csv) · [Готовый акт](examples/DEMO-001.docx?raw=true) · [Тесты](test_app.py)
