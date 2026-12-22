@@ -7,6 +7,7 @@ from docx import Document
 from PySide6.QtWidgets import QPlainTextEdit
 
 from app import generate, read_rows, replace_paragraph
+from scaling import dimensions
 from ui import ROOT, Grid, box, label, launch
 from workspace_ui import Workspace, exercise
 
@@ -77,8 +78,8 @@ class Window(Workspace):
         v.addWidget(self.caption)
         self.sample = QPlainTextEdit()
         self.sample.setReadOnly(True)
-        self.sample.setStyleSheet("border:0; font-size:13px;")
-        self.sample.setMinimumHeight(76)
+        self.sample.design_css = "border:0; font-size:13px;"
+        dimensions(self.sample, min_height=76)
         v.addWidget(self.sample)
         layout.addWidget(panel, 10)
 
