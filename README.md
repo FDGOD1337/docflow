@@ -2,9 +2,22 @@
 
 **[Скачать DocFlow.exe для Windows x64](https://github.com/FDGOD1337/docflow/releases/latest/download/DocFlow.exe)** · [Релиз и SHA-256](https://github.com/FDGOD1337/docflow/releases/latest)
 
-Запустите файл двойным кликом. Устанавливать Python не нужно. Выберите шаблон DOCX, таблицу CSV в UTF-8 и папку для готовых документов. Таблице нужен столбец id.
+Перетащите шаблон DOCX и таблицу CSV в соответствующие поля. Проверьте имена документов и текст первого акта. Выберите папку для результатов и нажмите «Создать документы».
 
-Нажмите **«Проверить на примере»** и выберите папку. Программа создаст внутри неё отдельную папку для этого запуска. Нажмите «Открыть результат», чтобы увидеть шаблон, таблицу CSV и папку «Готовые акты» с тремя документами Word.
+Для пробного запуска нажмите **«Проверить на примере»** и выберите папку. Программа создаст внутри неё отдельную папку с тестовыми файлами. Сначала откроется предпросмотр. Для записи результата нажмите основную кнопку слева.
+
+![Светлая тема](docs/light.png)
+
+[Тёмная тема](docs/dark.png) · [Интерфейс на PySide6](desktop.py) · [Библиотеки Qt](QT-NOTICES.txt)
+
+Для переключения темы нажмите кнопку в правом верхнем углу. Выбор сохранится после закрытия программы.
+
+Для запуска окна из исходников на Python 3.12 выполните команды в папке проекта.
+
+```powershell
+python -m pip install -r requirements-desktop.txt
+python desktop.py
+```
 
 <details>
 <summary>Сборка из исходников и проверка версии</summary>
@@ -12,10 +25,10 @@
 В виртуальном окружении Windows с Python 3.12 выполните команды из корня проекта.
 
 ```powershell
-python -m pip install "pyinstaller>=6.16,<7" -r requirements.txt
+python -m pip install "pyinstaller>=6.16,<7" -r requirements-desktop.txt
 python -m unittest -v
 python windows_version.py
-python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --add-data "examples/template.docx:examples" --add-data "examples/data.csv:examples" --icon assets/app.ico --add-data "assets/app.ico:assets" --version-file build/version.txt --name DocFlow --collect-data docx desktop.py
+python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --add-data "examples/template.docx:examples" --add-data "examples/data.csv:examples" --add-data "QT-NOTICES.txt:." --icon assets/app.ico --add-data "assets/app.ico:assets" --version-file build/version.txt --name DocFlow --collect-data docx desktop.py
 Start-Process -Wait -PassThru .\dist\DocFlow.exe -ArgumentList '--self-test'
 ```
 
