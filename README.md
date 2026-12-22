@@ -10,7 +10,17 @@
 
 [Тёмная тема](docs/dark.png) · [Интерфейс на PySide6](desktop.py) · [Библиотеки Qt](QT-NOTICES.txt)
 
-Для переключения темы нажмите кнопку в правом верхнем углу. Выбор сохранится после закрытия программы.
+## Настройки и справка
+
+Откройте [настройки](docs/settings.png) кнопкой с шестерёнкой или сочетанием `Ctrl+,`. Клавиша `F1` открывает встроенную справку, `F5` обновляет предпросмотр.
+
+Выберите системную, светлую или тёмную тему. Можно отключить запоминание размера и положения окна и изменить высоту строк в таблице. Параметры сохраняются локально. Сброс нужно подтвердить кнопкой «Сохранить». Рабочие данные при этом сохраняются.
+
+В разделе «Документы» можно скрыть текст первого документа. Имена файлов останутся видны, а содержимое готовых документов не изменится.
+
+Нажмите `Ctrl+O` для выбора исходных данных или `Ctrl+Shift+O`, чтобы открыть результат. В настройках можно отключить автоматический предпросмотр, включить звуковой сигнал и открытие папки после обработки. Запоминание последних папок изначально выключено. При отключении сохранённые пути удаляются.
+
+## Запуск окна из исходников
 
 Для запуска окна из исходников на Python 3.12 выполните команды в папке проекта.
 
@@ -28,7 +38,7 @@ python desktop.py
 python -m pip install "pyinstaller>=6.16,<7" -r requirements-desktop.txt
 python -m unittest -v
 python windows_version.py
-python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --add-data "examples/template.docx:examples" --add-data "examples/data.csv:examples" --add-data "QT-NOTICES.txt:." --icon assets/app.ico --add-data "assets/app.ico:assets" --version-file build/version.txt --name DocFlow --collect-data docx desktop.py
+python -m PyInstaller --clean --noconfirm --onefile --windowed --noupx --add-data "examples/template.docx:examples" --add-data "examples/data.csv:examples" --add-data "VERSION:." --add-data "QT-NOTICES.txt:." --icon assets/app.ico --add-data "assets/app.ico:assets" --version-file build/version.txt --name DocFlow --collect-data docx desktop.py
 Start-Process -Wait -PassThru .\dist\DocFlow.exe -ArgumentList '--self-test'
 ```
 

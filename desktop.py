@@ -31,6 +31,19 @@ def first_document(path, row):
 
 
 class Window(Workspace):
+    preset_title, preset_icon = "Документы", "file"
+    preset_items = [("show_sample", "Показывать текст первого документа", True)]
+    preset_hint = "Отключите показ текста, если работаете с клиентскими данными при посторонних. Список имён файлов останется видимым. Содержимое готовых документов не изменится."
+    instructions = [
+        "Выберите шаблон Word и CSV в кодировке UTF-8 с запятой в качестве разделителя.",
+        "Поле {{client}} в шаблоне заполняется из столбца client. Каждой строке нужен уникальный id.",
+        "Проверьте имена файлов и выберите папку. Программа не заменяет существующие документы.",
+    ]
+
+    def apply_options(self, previous):
+        super().apply_options(previous)
+        self.sample_panel.setVisible(self.options["show_sample"])
+
     name, title = "DocFlow", "Документы из таблицы"
     accents = (
         "#7141C9",
@@ -59,6 +72,7 @@ class Window(Workspace):
         self.table.verticalHeader().setDefaultSectionSize(36)
         layout.addWidget(self.table, 9)
         panel, v = box(kind="sub", margin=14, gap=6)
+        self.sample_panel = panel
         self.caption = label("", "field")
         v.addWidget(self.caption)
         self.sample = QPlainTextEdit()
