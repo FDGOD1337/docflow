@@ -129,11 +129,13 @@ DocFlow generates Word documents from a DOCX template and CSV data. The included
 
 Supports placeholders across formatting runs, nested tables, headers and footers, while preserving inline drawings and unrelated text formatting. Replacement text inherits the formatting of the first part of the marker. Validates CSV structure and identifiers. Stages the batch before exporting without overwriting existing files.
 
+Run the commands once from a fresh project directory. The demo generates 100 documents in `demo/output`. The last command uses the three included records and writes separate documents to `new_output`.
+
 ```bash
 python -m pip install -r requirements.txt
 python build_demo.py
 python -m unittest -v
-python app.py template.docx data.csv new_output
+python app.py examples/template.docx examples/data.csv new_output
 ```
 
 The batch test reopens all 100 documents and checks their content. Requires Python 3.10+, UTF-8 CSV with unique headers and an `id` column. Identifiers must be safe and unique even case-insensitively. Values cannot contain control characters. Markers must not cross non-text elements. Complex Word fields, content controls, comments, PDFs and scans are not supported. Concurrent external writes and crash recovery are outside the scope.
