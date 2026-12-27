@@ -1,16 +1,26 @@
 # DocFlow · акты из шаблона Word
 
-**[Скачать DocFlow.exe для Windows x64](https://github.com/FDGOD1337/docflow/releases/latest/download/DocFlow.exe)** · [Релиз и SHA-256](https://github.com/FDGOD1337/docflow/releases/latest)
+Превращает строки CSV в отдельные акты Word. Номера, имена и суммы попадают в абзацы и таблицы исходного шаблона. Перед записью всей партии программа проверяет, свободны ли имена файлов.
+
+**[Скачать DocFlow.exe для Windows x64](https://github.com/FDGOD1337/docflow/releases/latest/download/DocFlow.exe)** · [Релиз и SHA-256](https://github.com/FDGOD1337/docflow/releases/latest) · [![Tests](https://github.com/FDGOD1337/docflow/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/FDGOD1337/docflow/actions/workflows/tests.yml)
+
+[Шаблон Word](examples/template.docx?raw=true) · [Исходные данные](examples/data.csv) · [Готовый акт](examples/DEMO-001.docx?raw=true) · [Подстановка полей](app.py) · [Тесты](test_app.py)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dark.png">
+  <img src="docs/light.png" alt="Предпросмотр первого акта и список документов для выгрузки" width="850">
+</picture>
+
+## Первые шаги
+
+Для знакомства нажмите **«Проверить на примере»** и выберите папку. Программа создаст отдельную папку с демонстрационными данными и покажет результат до записи.
 
 Перетащите шаблон DOCX и таблицу CSV в соответствующие поля. Проверьте имена документов и текст первого акта. Выберите папку для результатов и нажмите «Создать документы».
 
-Для пробного запуска нажмите **«Проверить на примере»** и выберите папку. Программа создаст внутри неё отдельную папку с тестовыми файлами. Сначала откроется предпросмотр. Для записи результата нажмите основную кнопку слева.
+<details>
+<summary>Настройки, темы и горячие клавиши</summary>
 
-![Светлая тема](docs/light.png)
-
-[Тёмная тема](docs/dark.png) · [Интерфейс на PySide6](desktop.py) · [Библиотеки Qt](QT-NOTICES.txt)
-
-## Настройки и справка
+[Светлая тема](docs/light.png) · [Тёмная тема](docs/dark.png) · [Окно на PySide6](desktop.py) · [Библиотеки Qt](QT-NOTICES.txt)
 
 **Масштаб интерфейса** можно выбрать на верхней панели или в разделе «Основные». Доступны девять значений от 75 до 200%. Программа запоминает выбор отдельно от системного масштаба Windows. На небольшом экране появляется прокрутка.
 
@@ -23,6 +33,58 @@
 В разделе «Документы» можно скрыть текст первого документа. Имена файлов останутся видны, а содержимое готовых документов не изменится.
 
 Нажмите `Ctrl+O` для выбора исходных данных или `Ctrl+Shift+O`, чтобы открыть результат. В настройках можно отключить автоматический предпросмотр, включить звуковой сигнал и открытие папки после обработки. Запоминание последних папок изначально выключено. При отключении сохранённые пути удаляются.
+
+</details>
+
+## Пример заполнения
+
+| В шаблоне | В первом акте |
+| --- | --- |
+| `{{id}}` | DEMO-001 |
+| `{{client}}` | Демонстрационный клиент 001 |
+| `{{amount}}` | 2600 |
+
+У каждого акта свой идентификатор. Если два идентификатора совпадут даже с разным регистром букв, генерация остановится до выгрузки. Все данные в примере вымышлены.
+
+## Возможности
+
+- Создание отдельного DOCX для каждой строки CSV.
+- Подстановка маркеров вида `{{client}}` в абзацы, таблицы (в том числе вложенные) и колонтитулы.
+- Замена текста в XML без удаления встроенных изображений. Поддержка маркеров, разделённых на несколько фрагментов форматирования. Вставленный текст наследует оформление начала маркера.
+- Проверка обязательных полей, структуры CSV, имён файлов и дубликатов без учёта регистра.
+- Подготовка всей партии во временной папке до записи результатов. Существующие файлы не перезаписываются.
+
+## Запуск из командной строки
+
+Python 3.10+.
+
+```bash
+python -m pip install -r requirements.txt
+python build_demo.py
+python -m unittest -v
+```
+
+Демонстрация создаёт шаблон, CSV и 100 актов в папке `demo/output`. Запускайте в чистой копии проекта.
+
+Для проверки на трёх строках выполните команду.
+
+```bash
+python app.py examples/template.docx examples/data.csv sample-output
+```
+
+Для собственных файлов замените пути в команде.
+
+```bash
+python app.py template.docx data.csv new_output
+```
+
+CSV должен иметь уникальные заголовки и столбец `id`. Идентификаторы — латинские буквы, цифры, дефис или подчёркивание, до 120 символов, без зарезервированных имён Windows. Остальные столбцы соответствуют маркерам шаблона.
+
+## Проверка и ограничения
+
+[Тест партии](test_app.py) создаёт 100 актов по шаблону из `examples` и открывает каждый DOCX заново. Он сверяет номер, дату, заказчика, услугу и сумму в таблице и тексте. Отдельный тест проверяет, что при конфликте последнего имени в папке не появится ни одного нового документа.
+
+CSV в UTF-8, значения без управляющих символов (включая переводы строк и табуляцию). Маркер не должен пересекать перенос строки, изображение или другой нетекстовый элемент. Сложные поля Word, элементы управления содержимым, примечания, PDF и сканы не поддерживаются. Для сложных шаблонов нужна индивидуальная проверка. Не заявляется транзакционная устойчивость к выключению питания или одновременному изменению выходной папки другими программами.
 
 ## Запуск окна из исходников
 
@@ -58,65 +120,12 @@ gh attestation verify .\DocFlow.exe --repo FDGOD1337/docflow --signer-workflow F
 
 </details>
 
-Заполняет шаблон по строкам CSV и сохраняет каждый акт в отдельном файле. В примере ниже можно сравнить исходный документ с результатом без установки Python.
-
-[Шаблон DOCX](examples/template.docx?raw=true) · [Три строки данных](examples/data.csv) · [Готовый акт](examples/DEMO-001.docx?raw=true) · [Тесты](test_app.py)
-
-| В шаблоне | В первом акте |
-| --- | --- |
-| `{{id}}` | DEMO-001 |
-| `{{client}}` | Демонстрационный клиент 001 |
-| `{{amount}}` | 2600 |
-
-У каждого акта свой идентификатор. Если два идентификатора совпадут даже с разным регистром букв, генерация остановится до выгрузки. Все данные в примере вымышлены.
-
-## Возможности
-
-- Создание отдельного DOCX для каждой строки CSV.
-- Подстановка маркеров вида `{{client}}` в абзацы, таблицы (в том числе вложенные) и колонтитулы.
-- Замена текста в XML без удаления встроенных изображений; поддержка маркеров, разделённых на несколько фрагментов форматирования. Вставленный текст наследует оформление начала маркера.
-- Проверка обязательных полей, структуры CSV, имён файлов и дубликатов без учёта регистра.
-- Подготовка всей партии во временной папке до записи результатов. Существующие файлы не перезаписываются.
-
-## Запуск
-
-Python 3.10+.
-
-```bash
-python -m pip install -r requirements.txt
-python build_demo.py
-python -m unittest -v
-```
-
-Демонстрация создаёт шаблон, CSV и 100 актов в папке `demo/output`. Запускайте в чистой копии проекта.
-
-Для проверки на трёх строках выполните команду.
-
-```bash
-python app.py examples/template.docx examples/data.csv sample-output
-```
-
-Для своих файлов:
-
-```bash
-python app.py template.docx data.csv new_output
-```
-
-CSV должен иметь уникальные заголовки и столбец `id`; идентификаторы — латинские буквы, цифры, дефис или подчёркивание, до 120 символов, без зарезервированных имён Windows. Остальные столбцы соответствуют маркерам шаблона.
-
-## Проверка и ограничения
-
-9/9 локальных тестов пройдено, включая повторные и разделённые маркеры, картинки, вложенные таблицы, колонтитулы и ошибочные данные. Повторно создано 100 документов на демонстрационных данных. CI настроен для Windows и Linux.
-
-CSV в UTF-8, значения без управляющих символов (включая переводы строк и табуляцию). Маркер не должен пересекать перенос строки, изображение или другой нетекстовый элемент. Сложные поля Word, элементы управления содержимым, примечания, PDF и сканы не поддерживаются. Для сложных шаблонов нужна индивидуальная проверка. Не заявляется транзакционная устойчивость к выключению питания или одновременному изменению выходной папки другими программами.
-
----
-
-## English
+<details>
+<summary>English</summary>
 
 DocFlow generates Word documents from a DOCX template and CSV data. The included example uses synthetic data.
 
-Supports placeholders across formatting runs, nested tables, headers and footers, while preserving inline drawings and unrelated text formatting. Replacement text inherits the formatting of the first part of the marker. Validates CSV structure and identifiers; stages the batch before exporting without overwriting existing files.
+Supports placeholders across formatting runs, nested tables, headers and footers, while preserving inline drawings and unrelated text formatting. Replacement text inherits the formatting of the first part of the marker. Validates CSV structure and identifiers. Stages the batch before exporting without overwriting existing files.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -125,4 +134,6 @@ python -m unittest -v
 python app.py template.docx data.csv new_output
 ```
 
-Nine local tests passed and the 100-document demo was repeated. Requires Python 3.10+, UTF-8 CSV with unique headers and an `id` column. Identifiers must be safe and unique even case-insensitively. Values cannot contain control characters. Markers must not cross non-text elements. Complex Word fields, content controls, comments, PDFs and scans are not supported. Concurrent external writes and crash recovery are outside the scope.
+The batch test reopens all 100 documents and checks their content. Requires Python 3.10+, UTF-8 CSV with unique headers and an `id` column. Identifiers must be safe and unique even case-insensitively. Values cannot contain control characters. Markers must not cross non-text elements. Complex Word fields, content controls, comments, PDFs and scans are not supported. Concurrent external writes and crash recovery are outside the scope.
+
+</details>

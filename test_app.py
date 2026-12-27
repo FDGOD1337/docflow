@@ -1,4 +1,5 @@
 import base64
+import csv
 import io
 import tempfile
 import unittest
@@ -23,6 +24,39 @@ class Tests(unittest.TestCase):
         d.save(self.p / 't.docx')
         (self.p / 'data.csv').write_text('id,name\n' + rows, encoding='utf-8')
         return self.p / 't.docx', self.p / 'data.csv', self.p / 'out'
+
+    def test_batch_from_example_template(self):
+        template = Path(__file__).parent / 'examples' / 'template.docx'
+        data = self.p / 'orders.csv'
+        records = [(f'T-{i:03d}', '14.12.2026', f'Клиент {i}', f'Услуга {i}', str(i * 100))
+                   for i in range(1, 101)]
+        with data.open('w', encoding='utf-8-sig', newline='') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(['id', 'date', 'client', 'service', 'amount'])
+            writer.writerows(records)
+
+        folder = self.p / 'acts'
+        generate(template, data, folder)
+        self.assertEqual(len(list(folder.glob('*.docx'))), len(records))
+        for key, day, client, service, amount in records:
+            with self.subTest(key=key):
+                doc = Document(folder / f'{key}.docx')
+                text = [p.text for p in doc.paragraphs]
+                self.assertIn(f'Акт выполненных работ № {key}', text)
+                self.assertIn(f'Дата: {day}', text)
+                self.assertIn(f'Заказчик: {client}', text)
+                self.assertIn(f'Итого к оплате: {amount} руб.', text)
+                self.assertEqual([c.text for c in doc.tables[0].rows[1].cells], [service, amount])
+
+    def test_last_name_conflict_leaves_folder_untouched(self):
+        template, data, folder = self.doc('a,Анна\nb,Борис\nc,Вера\n')
+        folder.mkdir()
+        existing = folder / 'C.docx'
+        existing.write_bytes(b'existing')
+        with self.assertRaises(FileExistsError):
+            generate(template, data, folder)
+        self.assertEqual(list(folder.iterdir()), [existing])
+        self.assertEqual(existing.read_bytes(), b'existing')
 
     def test_docs(self):
         paths = generate(*self.doc('a,Тест\nb,Проверка\n'))
