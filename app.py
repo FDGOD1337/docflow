@@ -51,22 +51,46 @@ def replace_paragraph(p, row):
                 first = False
 
 
+def csv_records(stream):
+    reader = csv.reader(stream, strict=True)
+    while True:
+        # A quoted field can span physical lines, including on a parse error.
+        start = reader.line_num + 1
+        try:
+            fields = next(reader, None)
+        except csv.Error as exc:
+            raise ValueError(f'CSV, строка {start} — проверьте кавычки и длину поля.') from exc
+        if fields is None:
+            return
+        if reader.line_num != start:
+            raise ValueError(f'CSV, строки {start}–{reader.line_num} — уберите перенос внутри поля.')
+        if any(ord(c) < 32 for value in fields for c in value):
+            raise ValueError(f'CSV, строка {start} — уберите табуляцию и управляющие символы.')
+        yield start, fields
+
+
 def read_rows(data):
+    rows, ids, seen = [], [], set()
     with open(data, encoding='utf-8-sig', newline='') as stream:
-        reader = csv.DictReader(stream)
-        headers = reader.fieldnames or []
+        records = csv_records(stream)
+        _, headers = next(records, (1, []))
         if 'id' not in headers or len(set(headers)) != len(headers) or any(not h for h in headers):
-            raise ValueError('CSV requires unique column names and an id column')
-        rows = list(reader)
+            raise ValueError('CSV, строка 1 — нужны уникальные заголовки и столбец id.')
+        for line, fields in records:
+            if not fields:
+                continue
+            if len(fields) != len(headers):
+                raise ValueError(f'CSV, строка {line} — неверное число полей.')
+            row = dict(zip(headers, fields))
+            key = row['id']
+            if (not re.fullmatch(r'[A-Za-z0-9_-]{1,120}', key) or key.upper() in RESERVED
+                    or key.casefold() in seen):
+                raise ValueError(f'CSV, строка {line} — недопустимый или повторный id.')
+            seen.add(key.casefold())
+            rows.append(row)
+            ids.append(key)
     if not rows:
-        raise ValueError('CSV is empty')
-    for row in rows:
-        if None in row or any(v is None or any(ord(c) < 32 for c in v) for v in row.values()):
-            raise ValueError('Malformed CSV row or unsupported control character')
-    ids = [r['id'] for r in rows]
-    if (len({i.casefold() for i in ids}) != len(ids)
-            or any(not re.fullmatch(r'[A-Za-z0-9_-]{1,120}', i) or i.upper() in RESERVED for i in ids)):
-        raise ValueError('Invalid or duplicate id')
+        raise ValueError('В CSV нет данных.')
     return rows, ids
 
 
@@ -102,10 +126,19 @@ def generate(template, data, out):
     return paths
 
 
-if __name__ == '__main__':
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('template')
     parser.add_argument('data')
     parser.add_argument('output')
-    args = parser.parse_args()
-    print(len(generate(args.template, args.data, args.output)))
+    args = parser.parse_args(argv)
+    try:
+        print(len(generate(args.template, args.data, args.output)))
+    except UnicodeDecodeError:
+        parser.error('Сохраните CSV в кодировке UTF-8.')
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == '__main__':
+    main()

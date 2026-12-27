@@ -3,9 +3,10 @@ import csv
 import io
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
 from docx import Document
-from app import generate
+from app import generate, main
 
 
 class Tests(unittest.TestCase):
@@ -111,6 +112,36 @@ class Tests(unittest.TestCase):
         for rows in ('', 'a\n', 'a,1,extra\n'):
             with self.assertRaises(ValueError):
                 generate(*self.doc(rows))
+
+    def test_bad_csv_reports_physical_line_before_creating_files(self):
+        template, data, folder = self.doc('', '{{amount}}')
+        header = 'id,client,amount\n'
+        cases = (
+            ('id,client,"amount"x\n', 'строка 1'),
+            (header + 'a,Анна,100\n\nb,Иван,"1200"345\n', 'строка 4'),
+            (header + 'a,Анна,100\nb,Иван,"1200', 'строка 3'),
+            (header + 'a,"Иван\nПетров",100\n', 'строки 2–3'),
+            (header + 'a,Иван,12\t00\n', 'строка 2'),
+        )
+        for text, location in cases:
+            with self.subTest(text=text):
+                data.write_text(text, encoding='utf-8-sig')
+                with self.assertRaisesRegex(ValueError, location):
+                    generate(template, data, folder)
+                self.assertFalse(folder.exists())
+
+    def test_cli_explains_the_bad_line_and_returns_nonzero(self):
+        paths = self.doc('a,"1200"345')
+        errors = io.StringIO()
+        with redirect_stderr(errors), self.assertRaises(SystemExit) as error:
+            main([str(p) for p in paths])
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn('строка 2', errors.getvalue())
+        self.assertFalse(paths[-1].exists())
+
+    def test_quoted_comma_and_doubled_quotes_reach_word(self):
+        paths = generate(*self.doc('a,"ООО ""Север"", Самара"\n'))
+        self.assertEqual(Document(paths[0]).paragraphs[0].text, 'ООО "Север", Самара')
 
     def test_marker_crossing_break_rejected(self):
         d = Document()
